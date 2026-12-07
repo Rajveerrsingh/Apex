@@ -26,6 +26,11 @@ public class Bullet : MonoBehaviour
             enemy.TakeDamage(damage);
             Destroy(gameObject);
         }
+        else if (!CompareTag("EnemyBullet") && other.TryGetComponent(out BossController boss))
+        {
+            boss.TakeDamage(damage);
+            Destroy(gameObject);
+        }
     }
 
     public void SetSpeed(float newSpeed)
