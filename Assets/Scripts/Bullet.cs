@@ -33,6 +33,12 @@ public class Bullet : MonoBehaviour
         }
     }
 
+    // Only configured boss shots override the prefab's usual lifetime.
+    public void SetLifetime(float seconds)
+    {
+        lifetime = Mathf.Max(0.05f, seconds);
+    }
+
     public void SetSpeed(float newSpeed)
     {
         speed = newSpeed;

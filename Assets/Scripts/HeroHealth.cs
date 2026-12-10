@@ -9,6 +9,7 @@ public class HeroHealth : MonoBehaviour
     private int currentHealth;
     private float invincibleUntil;
     private SpriteRenderer sr;
+    private HeroShield shield;
 
     private bool IsInvincible => Time.time < invincibleUntil;
 
@@ -16,6 +17,7 @@ public class HeroHealth : MonoBehaviour
     {
         currentHealth = maxHealth;
         sr = GetComponent<SpriteRenderer>();
+        shield = GetComponent<HeroShield>();
         Time.timeScale = 1f; // make sure a retry never starts frozen
     }
 
@@ -32,7 +34,6 @@ public class HeroHealth : MonoBehaviour
     // but the invincibility timer lets only one hit through per window.
     private void OnCollisionStay2D(Collision2D collision)
     {
-        Debug.Log("Touching: " + collision.gameObject.name);    
         if (collision.gameObject.GetComponent<Enemy>() != null)
         {
             TakeDamage(1);
@@ -42,6 +43,12 @@ public class HeroHealth : MonoBehaviour
     {
         if (other.CompareTag("EnemyBullet"))
         {
+            if (shield != null && shield.TryBlockProjectile())
+            {
+                Destroy(other.gameObject);
+                return;
+            }
+
             int damage = 1;
             if (other.TryGetComponent(out Bullet bullet))
             {

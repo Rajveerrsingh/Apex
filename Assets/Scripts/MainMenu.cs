@@ -8,6 +8,7 @@ public class MainMenu : MonoBehaviour
     public void StartGame()
     {   
         ScoreManager.Reset();
+        RunUpgrades.Reset();
         Time.timeScale = 1f;
         SceneManager.LoadScene(gameSceneName);
     }

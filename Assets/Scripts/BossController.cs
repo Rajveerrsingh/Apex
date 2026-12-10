@@ -36,6 +36,7 @@ public class BossController : MonoBehaviour
         if (defeated) return;
         defeated = true;
         ScoreManager.Add(defeatScore);
+        if (TryGetComponent(out GeneralEncounter general)) general.GrantReward();
         Debug.Log($"{name} defeated!");
         Destroy(gameObject);
     }

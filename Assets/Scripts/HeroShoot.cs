@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// One entry per power weapon (pulse gun, heavy cannon...).
 [System.Serializable]
 public class PowerWeapon
 {
@@ -9,9 +8,7 @@ public class PowerWeapon
     public GameObject bulletPrefab;
     public float fireCooldown = 0.08f;
     public float energyPerShot = 2f;
-
-    [Tooltip("Tick to use this weapon before a boss unlocks it (testing only).")]
-    public bool unlockedForTesting;
+    public ApexUpgrade requiredUpgrade;
 }
 
 public class HeroShoot : MonoBehaviour
@@ -25,61 +22,37 @@ public class HeroShoot : MonoBehaviour
     [SerializeField] private PowerWeapon[] powerWeapons;
     [SerializeField] private HeroEnergy energy;
 
-    // -1 means the basic gun, 0 and up are entries in powerWeapons.
     private int currentIndex = -1;
     private float nextFireTime;
-
-    // For the weapon indicator on the HUD later.
     public string CurrentWeaponName =>
         currentIndex < 0 ? "Basic Gun" : powerWeapons[currentIndex].weaponName;
 
     private void Awake()
     {
-        if (energy == null)
-        {
-            energy = GetComponent<HeroEnergy>();
-        }
+        if (energy == null) energy = GetComponent<HeroEnergy>();
     }
 
     private void Update()
     {
+        if (Time.timeScale <= 0f) return;
         if (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame)
-        {
             SwapWeapon();
-        }
 
-        if (Mouse.current == null) return;
-
-        // isPressed stays true while the button is held down.
-        if (Mouse.current.leftButton.isPressed && Time.time >= nextFireTime)
-        {
+        if (Mouse.current != null && Mouse.current.leftButton.isPressed && Time.time >= nextFireTime)
             Fire();
-        }
     }
 
-    // Later this will also check the boss unlocks.
-    private bool IsUnlocked(int index)
-    {
-        return powerWeapons[index].unlockedForTesting;
-    }
-
-    private bool HasEnergyFor(int index)
-    {
-        return energy != null && energy.CanSpend(powerWeapons[index].energyPerShot);
-    }
-
-    // One button cycles: basic -> each unlocked power weapon -> back to basic.
     private void SwapWeapon()
     {
         for (int i = currentIndex + 1; i < powerWeapons.Length; i++)
         {
-            if (IsUnlocked(i) && HasEnergyFor(i))
+            PowerWeapon weapon = powerWeapons[i];
+            if (weapon.bulletPrefab != null && RunUpgrades.Has(weapon.requiredUpgrade))
             {
                 currentIndex = i;
                 return;
             }
         }
-
         currentIndex = -1;
     }
 
@@ -88,15 +61,13 @@ public class HeroShoot : MonoBehaviour
         if (currentIndex >= 0)
         {
             PowerWeapon weapon = powerWeapons[currentIndex];
-
-            if (energy != null && energy.TrySpend(weapon.energyPerShot))
+            if (RunUpgrades.Has(weapon.requiredUpgrade) && energy != null && energy.TrySpend(weapon.energyPerShot))
             {
                 Spawn(weapon.bulletPrefab);
                 nextFireTime = Time.time + weapon.fireCooldown;
                 return;
             }
 
-            // Out of energy: fall back to the basic gun.
             currentIndex = -1;
         }
 
@@ -104,9 +75,22 @@ public class HeroShoot : MonoBehaviour
         nextFireTime = Time.time + fireCooldown;
     }
 
-    private void Spawn(GameObject prefab)
+    private void Spawn(GameObject prefab) => Instantiate(prefab, firePoint.position, firePoint.rotation);
+
+    private void OnGUI()
     {
-        // Spawn at the marker, rotated the same way Hero is aiming.
-        Instantiate(prefab, firePoint.position, firePoint.rotation);
+        if (Time.timeScale <= 0f) return;
+        float width = Mathf.Min(300f, Screen.width - 32f);
+        string hint = RunUpgrades.Has(ApexUpgrade.Shield) ? "Q: Swap  |  Hold Left Shift: Shield"
+            : RunUpgrades.Has(ApexUpgrade.PulseGun) ? "Q: Swap weapon"
+            : "Defeat General 1 to earn the Pulse Gun";
+        GUI.Box(new Rect(16f, Screen.height - 62f, width, 46f), CurrentWeaponName + "\n" + hint);
+
+        string notice = RunUpgrades.CurrentNotice;
+        if (!string.IsNullOrEmpty(notice))
+        {
+            float bannerWidth = Mathf.Min(440f, Screen.width - 32f);
+            GUI.Box(new Rect((Screen.width - bannerWidth) * 0.5f, 52f, bannerWidth, 32f), notice);
+        }
     }
 }
