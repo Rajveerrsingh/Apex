@@ -7,6 +7,8 @@ public class HeroHealth : MonoBehaviour
     [SerializeField] private GameObject gameOverPanel;
 
     private int currentHealth;
+    public int CurrentHealth => currentHealth;
+    public int MaxHealth => maxHealth;
     private float invincibleUntil;
     private SpriteRenderer sr;
     private HeroShield shield;
@@ -23,6 +25,7 @@ public class HeroHealth : MonoBehaviour
 
     private void Update()
     {
+        if (sr == null) return;
         // Blink while invincible so the player can see the hit landed.
         bool faded = IsInvincible && Mathf.FloorToInt(Time.time * 10f) % 2 == 0;
         Color c = sr.color;
@@ -67,7 +70,6 @@ public class HeroHealth : MonoBehaviour
 
         currentHealth -= amount;
         invincibleUntil = Time.time + invincibilityTime;
-        Debug.Log("Hero health: " + currentHealth); // test aid, delete later
 
         if (currentHealth <= 0)
         {

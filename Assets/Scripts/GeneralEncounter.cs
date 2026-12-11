@@ -16,8 +16,6 @@ public class GeneralEncounter : MonoBehaviour
     private int shotsRemaining;
     private int patternIndex;
 
-    private string DisplayName => armored ? "GENERAL 2" : "GENERAL 1";
-
     private void Start()
     {
         health = GetComponent<BossController>();
@@ -101,12 +99,5 @@ public class GeneralEncounter : MonoBehaviour
                 "Heavy Cannon + Shield unlocked!  Q / Left Shift");
         else
             RunUpgrades.Grant(ApexUpgrade.PulseGun, "Pulse Gun unlocked!  Press Q to equip");
-    }
-
-    private void OnGUI()
-    {
-        if (health == null || health.IsDefeated) return;
-        GUI.Box(new Rect(Screen.width * 0.5f - 100f, 12f, 200f, 29f),
-            $"{DisplayName}  |  {health.CurrentHealth}/{health.MaxHealth} HP");
     }
 }

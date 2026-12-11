@@ -76,21 +76,4 @@ public class HeroShoot : MonoBehaviour
     }
 
     private void Spawn(GameObject prefab) => Instantiate(prefab, firePoint.position, firePoint.rotation);
-
-    private void OnGUI()
-    {
-        if (Time.timeScale <= 0f) return;
-        float width = Mathf.Min(300f, Screen.width - 32f);
-        string hint = RunUpgrades.Has(ApexUpgrade.Shield) ? "Q: Swap  |  Hold Left Shift: Shield"
-            : RunUpgrades.Has(ApexUpgrade.PulseGun) ? "Q: Swap weapon"
-            : "Defeat General 1 to earn the Pulse Gun";
-        GUI.Box(new Rect(16f, Screen.height - 62f, width, 46f), CurrentWeaponName + "\n" + hint);
-
-        string notice = RunUpgrades.CurrentNotice;
-        if (!string.IsNullOrEmpty(notice))
-        {
-            float bannerWidth = Mathf.Min(440f, Screen.width - 32f);
-            GUI.Box(new Rect((Screen.width - bannerWidth) * 0.5f, 52f, bannerWidth, 32f), notice);
-        }
-    }
 }

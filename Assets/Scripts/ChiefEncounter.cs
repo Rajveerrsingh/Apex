@@ -83,12 +83,4 @@ public class ChiefEncounter : MonoBehaviour
         GameObject shot = Instantiate(enemyBulletPrefab, origin, rotation);
         if (shot.TryGetComponent(out Bullet bullet)) bullet.SetSpeed(speed);
     }
-
-    private void OnGUI()
-    {
-        if (health == null || health.IsDefeated) return;
-        string label = phase == 1 ? "Armored" : phase == 2 ? "Enraged" : "Overload";
-        GUI.Box(new Rect(Screen.width * 0.5f - 128f, 12f, 256f, 29f),
-            $"CHIEF  |  {label}  |  {health.CurrentHealth}/{health.MaxHealth} HP");
-    }
 }

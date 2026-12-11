@@ -31,6 +31,8 @@ public class Enemy : MonoBehaviour
     [SerializeField] private bool aimAtHero = true;
     [SerializeField] private float spinPerShot = 0f;   // rotates the pattern each shot
 
+    public EnemyType Type => type;
+
     private Rigidbody2D rb;
     private Vector2 startPosition;
     private Transform hero;
