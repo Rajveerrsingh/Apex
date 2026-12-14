@@ -158,6 +158,23 @@ public sealed class ApexRunHud : MonoBehaviour
         // Wide layouts leave the activity message in the same strip; narrower
         // layouts put it in the slim second line, still outside the playfield.
         string context = Context(out Color contextColor);
+        if (boss != null && !boss.IsDefeated && boss.MaxHealth > 0 &&
+            hero != null && hero.CurrentHealth > 0)
+        {
+            float labelWidth = Mathf.Min(w - 210f, small.CalcSize(new GUIContent(context)).x + 12f);
+            Text(new Rect(14, 52, labelWidth, 17), context, small, contextColor);
+            Rect track = new Rect(14 + labelWidth, 56, w - labelWidth - 28, 9);
+            Bar(track, boss.CurrentHealth / (float)boss.MaxHealth, Red);
+            if (stage == 9)
+            {
+                for (int i = 1; i <= 2; i++)
+                {
+                    float boundary = track.x + track.width * i / 3f;
+                    Fill(new Rect(boundary - 1, track.y, 2, track.height), Plate);
+                }
+            }
+            return;
+        }
         if (w >= 1190f)
         {
             Divider(761);
