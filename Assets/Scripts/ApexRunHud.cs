@@ -36,7 +36,7 @@ public sealed class ApexRunHud : MonoBehaviour
     private HeroShield shield;
     private Camera view;
     private Texture2D portrait;
-    private GUIStyle title, small, number, centered;
+    private GUIStyle title, small, number, centered, percentage;
     private int stage, chapter;
     private int lastWidth = -1, lastHeight = -1;
     private float scale = 1f, headerPixels, helpUntil;
@@ -91,9 +91,10 @@ public sealed class ApexRunHud : MonoBehaviour
         if (room == null || Event.current.type != EventType.Repaint) return;
         if (title == null)
         {
-            title = Style(16, FontStyle.Bold, TextAnchor.MiddleLeft);
+            title = Style(15, FontStyle.Bold, TextAnchor.MiddleLeft);
             small = Style(12, FontStyle.Normal, TextAnchor.MiddleLeft);
             number = Style(14, FontStyle.Bold, TextAnchor.MiddleLeft);
+            percentage = Style(14, FontStyle.Bold, TextAnchor.MiddleRight);
             centered = Style(12, FontStyle.Bold, TextAnchor.MiddleCenter);
         }
 
@@ -126,23 +127,25 @@ public sealed class ApexRunHud : MonoBehaviour
         Fill(new Rect(15, 10, 41, 41), new Color32(23, 36, 54, 255));
         if (portrait != null)
             GUI.DrawTexture(new Rect(17, 12, 37, 37), portrait, ScaleMode.ScaleToFit);
-        Text(new Rect(66, 8, 161, 21), "APEX  /  STAGE " + stage, title, Ink);
-        Text(new Rect(66, 31, 161, 20), ChapterNames[chapter], small, tone);
+        Text(new Rect(66, 8, 136, 21), "APEX  /  STAGE " + stage, title, Ink);
+        Text(new Rect(66, 31, 136, 20), ChapterNames[chapter], small, tone);
 
-        Divider(225);
+        Divider(204);
         int maxHp = hero != null ? Mathf.Max(1, hero.MaxHealth) : 1;
         int hp = hero != null ? Mathf.Clamp(hero.CurrentHealth, 0, maxHp) : 0;
-        Text(new Rect(237, 8, 104, 20), $"HP  {hp}/{maxHp}", number, Red);
+        Text(new Rect(215, 8, 95, 20), $"HP  {hp}/{maxHp}", number, Red);
         int segments = Mathf.Min(maxHp, 10);
-        if (maxHp > segments) Bar(new Rect(237, 34, 92, 9), hp / (float)maxHp, Red);
+        if (maxHp > segments) Bar(new Rect(215, 34, 92, 9), hp / (float)maxHp, Red);
         else
             for (int i = 0; i < segments; i++)
-                Fill(new Rect(237 + i * (94f / segments), 34, 94f / segments - 3, 9), i < hp ? Red : Rule);
+                Fill(new Rect(215 + i * (94f / segments), 34, 94f / segments - 3, 9), i < hp ? Red : Rule);
 
-        Divider(340);
+        Divider(318);
         float fill = energy != null && energy.Max > 0f ? energy.Current / energy.Max : 0f;
-        Text(new Rect(352, 8, 110, 20), "ENERGY  " + Mathf.RoundToInt(fill * 100f) + "%", number, Amber);
-        Bar(new Rect(352, 34, 111, 9), fill, Amber);
+        int percent = Mathf.RoundToInt(Mathf.Clamp01(fill) * 100f);
+        Text(new Rect(330, 7, 75, 23), "ENERGY", number, Amber);
+        Text(new Rect(407, 7, 56, 23), percent + "%", percentage, Amber);
+        Bar(new Rect(330, 34, 133, 9), fill, Amber);
 
         Divider(474);
         Text(new Rect(486, 8, 124, 20), weapon != null ? weapon.CurrentWeaponName : "—", number, Ink);
@@ -245,7 +248,7 @@ public sealed class ApexRunHud : MonoBehaviour
         return new GUIStyle(GUI.skin.label)
         {
             fontSize = size, fontStyle = weight, alignment = align,
-            clipping = TextClipping.Clip, padding = new RectOffset(0, 0, 0, 0)
+            wordWrap = false, clipping = TextClipping.Clip, padding = new RectOffset(0, 0, 0, 0)
         };
     }
 

@@ -12,11 +12,15 @@ public class HeroHealth : MonoBehaviour
     private float invincibleUntil;
     private SpriteRenderer sr;
     private HeroShield shield;
+    private ApexRunMenu menu;
 
     private bool IsInvincible => Time.time < invincibleUntil;
 
     private void Awake()
     {
+        // The menu must stay active when Die hides the hero.
+        var host = new GameObject("Apex Run Menu");
+        menu = host.AddComponent<ApexRunMenu>();
         currentHealth = maxHealth;
         sr = GetComponent<SpriteRenderer>();
         shield = GetComponent<HeroShield>();
@@ -79,7 +83,8 @@ public class HeroHealth : MonoBehaviour
 
     private void Die()
     {
-        gameOverPanel.SetActive(true);
+        if (menu != null) menu.ShowDefeat();
+        else if (gameOverPanel != null) gameOverPanel.SetActive(true);
         Time.timeScale = 0f;       // freeze enemies and bullets
         gameObject.SetActive(false); // hide Hero
     }
