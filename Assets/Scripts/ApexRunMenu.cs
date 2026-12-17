@@ -133,8 +133,13 @@ public sealed class ApexRunMenu : MonoBehaviour
             else
             {
                 if (Choice(148, "Resume", true)) Resume();
-                else if (Choice(214, "Restart from Stage 1")) Navigate("Level 1");
-                else if (Choice(280, "Main Menu")) Navigate("MainMenu");
+                else
+                {
+                    string scene = SceneManager.GetActiveScene().name;
+                    string label = scene.StartsWith("Level ") ? "Restart Stage " + scene.Substring(6) : "Restart Stage";
+                    if (Choice(214, label)) Navigate(scene, retry: true);
+                    else if (Choice(280, "Main Menu")) Navigate("MainMenu");
+                }
             }
         }
         finally
